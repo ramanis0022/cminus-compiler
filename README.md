@@ -1,6 +1,6 @@
 # C- Compiler
 
-A compiler for a small C-like language, developed for CMSC 435: Compiler
+A compiler for a small C-like language, developed for Compiler
 Construction at Millersville University. This repository captures the
 coursework's final compiler milestone: compiling C- source programs through
 scanning, parsing, semantic symbol lookup, and LLVM code generation.
@@ -39,32 +39,28 @@ integers from standard input and `output()` writes results to standard output.
 ## How the project evolved
 
 The CMSC 435 assignments build compiler knowledge from smaller experiments
-toward a complete compiler. The course assignment page is available at
-[CMSC 435: Compiler Construction](https://cs.millersville.edu/~gzoppetti/435/).
+toward a complete compiler.
 
-1. **Assignments 0-2: foundations.** Python bytecode and hybrid implementation
+1. Python bytecode and hybrid implementation
    systems, a tiny register-machine interpreter, then regular expressions and
    shell scripting introduced execution models and text processing.
-2. **Assignment 3: lexical analysis.** A hand-written lexer introduced
+2. A hand-written lexer introduced
    object-oriented scanning and tokenization.
-3. **Assignments 4-5: parsing.** Recursive-descent parsing was applied first
+3. Recursive-descent parsing was applied first
    to a general grammar and then to the C- language.
-4. **Assignment 6: syntax trees.** The parser was extended to construct an
+4. The parser was extended to construct an
    abstract syntax tree, separating program structure from source text.
-5. **Assignment 7: syntax-directed translation.** Bison and expression
+5. Bison and expression
    grammars explored parser-driven translation as another parsing approach.
-6. **Assignment 8: symbol tables.** Scoped symbol lookup was added to the C-
+6. Scoped symbol lookup was added to the C-
    compiler to resolve declarations and uses.
-7. **Optional Assignment 9: semantic analysis.** The course continued toward
-   semantic checks; full type checking is not implemented in this snapshot.
-8. **Assignment 10: code generation.** The final stage in this repository
+7. The final stage in this repository
    walks the AST to emit LLVM IR and links it with the runtime to produce
    native executables.
 
-The repository is the Assignment 10 implementation rather than a full archive
-of each intermediate assignment. The progression above describes the course
-sequence that led to it.
-
+The repository is the final implementation rather than a full archive
+of each intermediate step. The progression above describes the general timeline
+sequence that led to the final project.
 ## Current limitations
 
 Semantic checking is incomplete. In particular, some invalid programs, such
