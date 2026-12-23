@@ -1,0 +1,12 @@
+# C++ build outputs
+*.o
+*.d
+CMinus
+
+# Compiler-generated outputs and sample executables
+*.ast
+*.ll
+Default
+Math
+Primes
+Sort

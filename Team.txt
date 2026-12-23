@@ -1,0 +1,20 @@
+Members: Sohil Ramani
+
+Changes:
+
+CodeGen visitor that emits LLVM IR
+CMinus.cc writes _.ll an and runs clang with the provided Runtime.c
+
+Limitations
+Type checking - void variable or wrong argument count goes under radar
+
+
+
+Struggles
+Reading through LLVM docs
+
+Forgot to start a new block after returns 
+
+Getting a warning after running CMinus.cc
+
+Provided Runtime.c is showing an error but make works

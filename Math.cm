@@ -1,0 +1,37 @@
+int results[5];
+
+int gcd(int u, int v)
+{
+  if (v == 0) return u;
+  else return gcd(v, u - u / v * v);
+}
+
+int fact(int n)
+{
+  if (n <= 1) return 1;
+  return n * fact(n - 1);
+}
+
+void show(int a[], int n)
+{
+  int i;
+  i = 0;
+  while (i < n)
+  {
+    output(a[i]);
+    i = i + 1;
+  }
+}
+
+void main(void)
+{
+  int a; int b;
+  a = input();
+  b = input();
+  results[0] = gcd(a, b);
+  results[1] = fact(5);
+  results[2] = a + b;
+  results[3] = a * b;
+  results[4] = gcd(results[1], results[0]);
+  show(results, 5);
+}

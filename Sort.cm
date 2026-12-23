@@ -1,0 +1,48 @@
+int arr[10];
+
+void fill(int a[], int n)
+{
+  int i;
+  i = 0;
+  while (i < n)
+  {
+    a[i] = input();
+    i = i + 1;
+  }
+}
+
+void sort(int a[], int n)
+{
+  int i; int j; int min; int tmp;
+  i = 0;
+  while (i < n - 1)
+  {
+    min = i;
+    j = i + 1;
+    while (j < n)
+    {
+      if (a[j] < a[min]) min = j;
+      j = j + 1;
+    }
+    tmp = a[i]; a[i] = a[min]; a[min] = tmp;
+    i = i + 1;
+  }
+}
+
+void show(int a[], int n)
+{
+  int i;
+  i = 0;
+  while (i < n)
+  {
+    output(a[i]);
+    i = i + 1;
+  }
+}
+
+void main(void)
+{
+  fill(arr, 10);
+  sort(arr, 10);
+  show(arr, 10);
+}
