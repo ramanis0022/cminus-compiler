@@ -118,5 +118,5 @@ private:
   std::unique_ptr<llvm::IRBuilder<>> builder_;
 
   // Code generation state tracking.
-  llvm::Function* currentFunction_{nullptr};
+  llvm::Function* currentFunction_ { nullptr };
 };

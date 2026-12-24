@@ -31,7 +31,7 @@ wrapNode (T&& node)
   return std::make_unique<AstNode> (std::forward<T> (node));
 }
 
-//Builds VarExprNode
+// Builds VarExprNode
 AstNodePtr
 makeVar (const Token& id, AstNodePtr index)
 {
@@ -43,15 +43,15 @@ makeVar (const Token& id, AstNodePtr index)
   return wrapNode (std::move (var));
 }
 
-//Builds BinaryExprNode.
+// Builds BinaryExprNode.
 AstNodePtr
 makeBinary (TokenType op, AstNodePtr left, AstNodePtr right)
 {
-  BinaryExprNode binary{op, std::move (left), std::move (right)};
+  BinaryExprNode binary { op, std::move (left), std::move (right) };
   return wrapNode (std::move (binary));
 }
 
-//Converts a Num token's digits to an int
+// Converts a Num token's digits to an int
 int
 convertToInt (const Token& token)
 {
@@ -61,8 +61,10 @@ convertToInt (const Token& token)
   }
   catch (const std::out_of_range&)
   {
-    throw ScanError (Token{TokenType::Error, "Integer literal out of range",
-                           token.line, token.column});
+    throw ScanError (Token { TokenType::Error,
+                             "Integer literal out of range",
+                             token.line,
+                             token.column });
   }
 }
 }
@@ -70,13 +72,15 @@ convertToInt (const Token& token)
 /************************************************************/
 
 // Initializes a parse error with location and expected + actual tokens.
-ParseError::ParseError (std::size_t line, std::size_t column,
-                        std::vector<TokenType> expected, std::string actual)
-  : std::runtime_error ("Parse error")
-  , line_ (line)
-  , column_ (column)
-  , expected_ (std::move (expected))
-  , actual_ (std::move (actual))
+ParseError::ParseError (std::size_t line,
+                        std::size_t column,
+                        std::vector<TokenType> expected,
+                        std::string actual)
+    : std::runtime_error ("Parse error"),
+      line_ (line),
+      column_ (column),
+      expected_ (std::move (expected)),
+      actual_ (std::move (actual))
 {
 }
 
@@ -112,10 +116,10 @@ ParseError::actual () const noexcept
 
 // Initializes a scan error from the scanner's error token.
 ScanError::ScanError (const Token& token)
-  : std::runtime_error ("Scan error")
-  , line_ (token.line)
-  , column_ (token.column)
-  , message_ (token.lexeme)
+    : std::runtime_error ("Scan error"),
+      line_ (token.line),
+      column_ (token.column),
+      message_ (token.lexeme)
 {
 }
 
@@ -143,16 +147,15 @@ ScanError::message () const noexcept
 /************************************************************/
 /*
   Initializes the parser with a scanner and reads its first token.
-  
+
   ScanError if the first token cannot be scanned.
 */
 Parser::Parser (Scanner scanner)
-  : scanner_ (std::move (scanner)), current_ (scanner_.scanNext ())
+    : scanner_ (std::move (scanner)),
+      current_ (scanner_.scanNext ())
 {
   if (current_.type == TokenType::Error)
-  {
     throw ScanError (current_);
-  }
 }
 
 /*
@@ -176,9 +179,7 @@ Parser::advance ()
   current_ = scanner_.scanNext ();
 
   if (current_.type == TokenType::Error)
-  {
     throw ScanError (current_);
-  }
 
   return previous;
 }
@@ -190,9 +191,7 @@ Token
 Parser::match (TokenType expected)
 {
   if (!check (expected))
-  {
-    fail ({expected});
-  }
+    fail ({ expected });
 
   return advance ();
 }
@@ -209,7 +208,8 @@ Parser::check (TokenType type) const
 /*
   Throws a syntax error with a set of expected token types.
 */
-[[noreturn]] void
+[[noreturn]]
+void
 Parser::fail (std::initializer_list<TokenType> expected) const
 {
   fail (std::vector<TokenType> (expected));
@@ -217,21 +217,20 @@ Parser::fail (std::initializer_list<TokenType> expected) const
 
 /*
   The token's lexeme is used for the actual token display
-  
+
   while token names used for the expected-token set.
 */
-[[noreturn]] void
+[[noreturn]]
+void
 Parser::fail (std::vector<TokenType> expected) const
 {
   std::string actual = current_.lexeme;
 
   if (actual.empty ())
-  {
     actual = std::string (tokenToString (current_.type));
-  }
 
-  throw ParseError (current_.line, current_.column, std::move (expected),
-                    std::move (actual));
+  throw ParseError (
+    current_.line, current_.column, std::move (expected), std::move (actual));
 }
 
 /*
@@ -241,9 +240,7 @@ AstNodePtr
 Parser::parseProgram ()
 {
   if (!check (TokenType::Int) && !check (TokenType::Void))
-  {
-    fail ({TokenType::Int, TokenType::Void});
-  }
+    fail ({ TokenType::Int, TokenType::Void });
 
   ProgramNode program;
 
@@ -269,7 +266,7 @@ Parser::parseDecl ()
   {
     match (TokenType::LParen);
 
-    FunDeclNode function{};
+    FunDeclNode function {};
     function.returnType = type;
     function.identifier = id.lexeme;
     function.line = id.line;
@@ -290,7 +287,7 @@ Parser::parseDecl ()
 AstNodePtr
 Parser::parseVarDeclTail (TypeSpecifier type, const Token& id)
 {
-  VarDeclNode var{};
+  VarDeclNode var {};
   var.type = type;
   var.identifier = id.lexeme;
   var.line = id.line;
@@ -326,12 +323,12 @@ Parser::parseTypeSpec ()
     return TypeSpecifier::Void;
   }
 
-  fail ({TokenType::Int, TokenType::Void});
+  fail ({ TokenType::Int, TokenType::Void });
 }
 
 /*
   params -> 'void' | param { ',' param }
- 
+
   void -> empty list
 */
 std::vector<AstNodePtr>
@@ -362,7 +359,7 @@ Parser::parseParams ()
 AstNodePtr
 Parser::parseParam ()
 {
-  ParamDeclNode param{};
+  ParamDeclNode param {};
   param.type = parseTypeSpec ();
   Token id = match (TokenType::Id);
   param.identifier = id.lexeme;
@@ -390,14 +387,10 @@ Parser::parseCompoundStmt ()
   CompoundStmtNode compound;
 
   while (check (TokenType::Int) || check (TokenType::Void))
-  {
     compound.localDecls.push_back (parseVarDecl ());
-  }
 
   while (!check (TokenType::RBrace) && !check (TokenType::EndOfFile))
-  {
     compound.stmtList.push_back (parseStatement ());
-  }
 
   match (TokenType::RBrace);
 
@@ -424,24 +417,16 @@ AstNodePtr
 Parser::parseStatement ()
 {
   if (check (TokenType::LBrace))
-  {
     return parseCompoundStmt ();
-  }
 
   if (check (TokenType::If))
-  {
     return parseSelectionStmt ();
-  }
 
   if (check (TokenType::While))
-  {
     return parseIterationStmt ();
-  }
 
   if (check (TokenType::Return))
-  {
     return parseReturnStmt ();
-  }
 
   if (check (TokenType::Semi) || check (TokenType::Id) ||
       check (TokenType::LParen) || check (TokenType::Num))
@@ -449,13 +434,19 @@ Parser::parseStatement ()
     return parseExpressionStmt ();
   }
 
-  fail ({TokenType::LBrace, TokenType::If, TokenType::While, TokenType::Return,
-         TokenType::Semi, TokenType::Id, TokenType::LParen, TokenType::Num});
+  fail ({ TokenType::LBrace,
+          TokenType::If,
+          TokenType::While,
+          TokenType::Return,
+          TokenType::Semi,
+          TokenType::Id,
+          TokenType::LParen,
+          TokenType::Num });
 }
 
 /*
   expression-stmt -> [ expression ] ';'
- 
+
   empty ->null
 */
 AstNodePtr
@@ -464,9 +455,7 @@ Parser::parseExpressionStmt ()
   ExprStmtNode stmt;
 
   if (!check (TokenType::Semi))
-  {
     stmt.expr = parseExpression ();
-  }
 
   match (TokenType::Semi);
 
@@ -475,7 +464,7 @@ Parser::parseExpressionStmt ()
 
 /*
   selection-stmt -> 'if' '(' expression ')' statement [ 'else' statement ]
- 
+
   missing else -> no elseStmt
 */
 AstNodePtr
@@ -517,7 +506,7 @@ Parser::parseIterationStmt ()
 
 /*
   return-stmt -> 'return' [ expression ] ';'
- 
+
 */
 AstNodePtr
 Parser::parseReturnStmt ()
@@ -527,9 +516,7 @@ Parser::parseReturnStmt ()
   match (TokenType::Return);
 
   if (!check (TokenType::Semi))
-  {
     stmt.expr = parseExpression ();
-  }
 
   match (TokenType::Semi);
 
@@ -543,9 +530,7 @@ AstNodePtr
 Parser::parseExpression ()
 {
   if (!check (TokenType::Id))
-  {
     return parseSimpleExpression ();
-  }
 
   Token id = match (TokenType::Id);
 
@@ -731,11 +716,11 @@ Parser::parseFactor ()
 
   if (check (TokenType::Num))
   {
-    NumExprNode num{convertToInt (match (TokenType::Num))};
+    NumExprNode num { convertToInt (match (TokenType::Num)) };
     return wrapNode (std::move (num));
   }
 
-  fail ({TokenType::LParen, TokenType::Id, TokenType::Num});
+  fail ({ TokenType::LParen, TokenType::Id, TokenType::Num });
 }
 
 /*
@@ -747,9 +732,7 @@ Parser::parseArgs ()
   std::vector<AstNodePtr> args;
 
   if (check (TokenType::RParen))
-  {
     return args;
-  }
 
   args.push_back (parseExpression ());
 

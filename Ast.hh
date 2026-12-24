@@ -61,10 +61,10 @@ struct VarDeclNode
   std::string identifier;
   std::optional<int> arraySize;
   // Source location of the identifier
-  std::size_t line{0};
-  std::size_t column{0};
+  std::size_t line { 0 };
+  std::size_t column { 0 };
   // Attached during CodeGen
-  mutable llvm::Value* llvmValue{nullptr};
+  mutable llvm::Value* llvmValue { nullptr };
 };
 
 struct FunDeclNode
@@ -74,22 +74,22 @@ struct FunDeclNode
   std::vector<AstNodePtr> params;
   AstNodePtr body;
   // Source location of the identifier
-  std::size_t line{0};
-  std::size_t column{0};
+  std::size_t line { 0 };
+  std::size_t column { 0 };
   // Attached during CodeGen
-  mutable llvm::Value* llvmValue{nullptr};
+  mutable llvm::Value* llvmValue { nullptr };
 };
 
 struct ParamDeclNode
 {
   TypeSpecifier type;
   std::string identifier;
-  bool isArray{false};
+  bool isArray { false };
   // Source location of the identifier
-  std::size_t line{0};
-  std::size_t column{0};
+  std::size_t line { 0 };
+  std::size_t column { 0 };
   // Attached during CodeGen
-  mutable llvm::Value* llvmValue{nullptr};
+  mutable llvm::Value* llvmValue { nullptr };
 };
 
 struct CompoundStmtNode
@@ -137,10 +137,10 @@ struct BinaryExprNode
 struct VarExprNode
 {
   std::string identifier;
-  AstNodePtr index{nullptr};
+  AstNodePtr index { nullptr };
   // Source location of the identifier
-  std::size_t line{0};
-  std::size_t column{0};
+  std::size_t line { 0 };
+  std::size_t column { 0 };
   // Attached by SymbolTableVisitor.
   VarDeclSymbol declNode;
 };
@@ -150,10 +150,10 @@ struct CallExprNode
   std::string identifier;
   std::vector<AstNodePtr> args;
   // Source location of the identifier
-  std::size_t line{0};
-  std::size_t column{0};
+  std::size_t line { 0 };
+  std::size_t column { 0 };
   // Attached by SymbolTableVisitor.
-  FunDeclNode* declNode{nullptr};
+  FunDeclNode* declNode { nullptr };
 };
 
 struct NumExprNode
@@ -162,18 +162,28 @@ struct NumExprNode
 };
 
 // NodeVariant uses std::variant to represent any concrete AST node.
-using NodeVariant =
-  std::variant<ProgramNode, VarDeclNode, FunDeclNode, ParamDeclNode,
-               CompoundStmtNode, ExprStmtNode, IfStmtNode, WhileStmtNode,
-               ReturnStmtNode, AssignExprNode, BinaryExprNode, VarExprNode,
-               CallExprNode, NumExprNode>;
+using NodeVariant = std::variant<ProgramNode,
+                                 VarDeclNode,
+                                 FunDeclNode,
+                                 ParamDeclNode,
+                                 CompoundStmtNode,
+                                 ExprStmtNode,
+                                 IfStmtNode,
+                                 WhileStmtNode,
+                                 ReturnStmtNode,
+                                 AssignExprNode,
+                                 BinaryExprNode,
+                                 VarExprNode,
+                                 CallExprNode,
+                                 NumExprNode>;
 
 struct AstNode
 {
   NodeVariant data;
 
   template<typename T>
-  explicit AstNode (T&& val) : data (std::forward<T> (val))
+  explicit AstNode (T&& val)
+      : data (std::forward<T> (val))
   {
   }
 };
@@ -182,5 +192,5 @@ template<typename T, typename... Args>
 AstNodePtr
 makeAstNode (Args&&... args)
 {
-  return std::make_unique<AstNode> (T{std::forward<Args> (args)...});
+  return std::make_unique<AstNode> (T { std::forward<Args> (args)... });
 }

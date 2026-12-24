@@ -35,21 +35,20 @@ getTypeName (TypeSpecifier type);
 
 /************************************************************/
 
-//Printer
-PrintVisitor::PrintVisitor (std::ostream& out) : out_ (out)
+// Printer
+PrintVisitor::PrintVisitor (std::ostream& out)
+    : out_ (out)
 {
 }
 
 /************************************************************/
 
-//Visits node through std::visit. Null prints nothing.
+// Visits node through std::visit. Null prints nothing.
 void
 PrintVisitor::print (const AstNodePtr& node)
 {
   if (node)
-  {
     std::visit (*this, node->data);
-  }
 }
 
 /************************************************************/
@@ -64,7 +63,7 @@ PrintVisitor::printIndent ()
 
 /************************************************************/
 
-//Prints a child one level deeper
+// Prints a child one level deeper
 void
 PrintVisitor::printChild (const AstNodePtr& node)
 {
@@ -80,9 +79,7 @@ void
 PrintVisitor::printChildren (const std::vector<AstNodePtr>& nodes)
 {
   for (const AstNodePtr& node : nodes)
-  {
     printChild (node);
-  }
 }
 
 /************************************************************/
@@ -124,7 +121,7 @@ PrintVisitor::operator() (const ProgramNode& node)
 
 /************************************************************/
 
-//Prints a variable declaration + its size
+// Prints a variable declaration + its size
 void
 PrintVisitor::operator() (const VarDeclNode& node)
 {
@@ -132,9 +129,7 @@ PrintVisitor::operator() (const VarDeclNode& node)
                  << node.identifier;
 
   if (node.arraySize)
-  {
     out_ << '[' << *node.arraySize << ']';
-  }
 
   out_ << '\n';
 }
@@ -153,7 +148,7 @@ PrintVisitor::operator() (const FunDeclNode& node)
 
 /************************************************************/
 
-//Prints a parameter declaration, with [] if its an array
+// Prints a parameter declaration, with [] if its an array
 void
 PrintVisitor::operator() (const ParamDeclNode& node)
 {
@@ -163,26 +158,22 @@ PrintVisitor::operator() (const ParamDeclNode& node)
 
 /************************************************************/
 
-//Prints a block. Empty declaration and statement lists omitted
+// Prints a block. Empty declaration and statement lists omitted
 void
 PrintVisitor::operator() (const CompoundStmtNode& node)
 {
   printIndent () << "CompoundStmtNode:\n";
 
   if (!node.localDecls.empty ())
-  {
     printSection ("Local Decls:", node.localDecls);
-  }
 
   if (!node.stmtList.empty ())
-  {
     printSection ("Statements:", node.stmtList);
-  }
 }
 
 /************************************************************/
 
-//Prints expression statement.Empty statement has no child
+// Prints expression statement.Empty statement has no child
 void
 PrintVisitor::operator() (const ExprStmtNode& node)
 {
@@ -192,7 +183,7 @@ PrintVisitor::operator() (const ExprStmtNode& node)
 
 /************************************************************/
 
-//Prints an if statement. Missing else prints no else section
+// Prints an if statement. Missing else prints no else section
 void
 PrintVisitor::operator() (const IfStmtNode& node)
 {
@@ -201,14 +192,12 @@ PrintVisitor::operator() (const IfStmtNode& node)
   printSection ("Then:", node.thenStmt);
 
   if (node.elseStmt)
-  {
     printSection ("Else:", node.elseStmt);
-  }
 }
 
 /************************************************************/
 
-//Prints a while loop condition and body
+// Prints a while loop condition and body
 void
 PrintVisitor::operator() (const WhileStmtNode& node)
 {
@@ -219,7 +208,7 @@ PrintVisitor::operator() (const WhileStmtNode& node)
 
 /************************************************************/
 
-//Prints a return statement. Empty return has no child
+// Prints a return statement. Empty return has no child
 void
 PrintVisitor::operator() (const ReturnStmtNode& node)
 {
@@ -229,7 +218,7 @@ PrintVisitor::operator() (const ReturnStmtNode& node)
 
 /************************************************************/
 
-//Prints an assignment's left and right sides
+// Prints an assignment's left and right sides
 void
 PrintVisitor::operator() (const AssignExprNode& node)
 {
@@ -240,7 +229,7 @@ PrintVisitor::operator() (const AssignExprNode& node)
 
 /************************************************************/
 
-//Prints a binary expression with operator and operands
+// Prints a binary expression with operator and operands
 void
 PrintVisitor::operator() (const BinaryExprNode& node)
 {
@@ -251,7 +240,7 @@ PrintVisitor::operator() (const BinaryExprNode& node)
 
 /************************************************************/
 
-//Prints a variable reference with its index expression
+// Prints a variable reference with its index expression
 void
 PrintVisitor::operator() (const VarExprNode& node)
 {
@@ -262,14 +251,12 @@ PrintVisitor::operator() (const VarExprNode& node)
                  << getTypeName (type) << ")\n";
 
   if (node.index)
-  {
     printSection ("Index:", node.index);
-  }
 }
 
 /************************************************************/
 
-//Prints a function call + args
+// Prints a function call + args
 void
 PrintVisitor::operator() (const CallExprNode& node)
 {
@@ -280,7 +267,7 @@ PrintVisitor::operator() (const CallExprNode& node)
 
 /************************************************************/
 
-//Prints a numeric literal
+// Prints a numeric literal
 void
 PrintVisitor::operator() (const NumExprNode& node)
 {
@@ -291,7 +278,7 @@ PrintVisitor::operator() (const NumExprNode& node)
 
 namespace
 {
-//Returns the spelling of a type specifier.
+// Returns the spelling of a type specifier.
 std::string_view
 getTypeName (TypeSpecifier type)
 {

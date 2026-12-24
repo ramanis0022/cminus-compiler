@@ -22,19 +22,86 @@ The implementation includes:
   function calls.
 - A small runtime that implements the built-in input and output functions.
 
+## Dependencies
+
+Build and run the compiler in a Unix-like environment (Linux, macOS, or
+Windows Subsystem for Linux). You need:
+
+- GNU Make.
+- A C++ compiler with C++23 support (the Makefile uses `g++` by default).
+- LLVM development libraries and the `llvm-config` command. The compiler uses
+  `llvm-config` to find LLVM headers and libraries.
+- Clang, available as `clang` on your `PATH`. The compiler invokes it to link
+  generated LLVM IR with `Runtime.c`.
+
+On Debian or Ubuntu, install the packages with:
+
+```sh
+sudo apt update
+sudo apt install build-essential clang llvm-dev
+```
+
+Check that the commands are available before building:
+
+```sh
+g++ --version
+make --version
+llvm-config --version
+clang --version
+```
+
+Use an LLVM development package that provides `llvm-config`, and make sure
+`clang` is on your `PATH`. If `llvm-config` is installed under a versioned
+name or outside your `PATH`, set `LLVM_CONFIG` to its executable path when
+running Make, for example `make LLVM_CONFIG=/usr/bin/llvm-config-XX`.
+
 ## Build and run
 
-Requirements: a C++23 compiler, GNU Make, LLVM development libraries with
-`llvm-config`, and Clang.
+Run these commands from the repository directory containing the Makefile,
+`Runtime.c`, and sample `.cm` files:
 
 ```sh
 make
+```
+
+This builds the `CMinus` compiler. Compile a sample program by passing its
+source file:
+
+```sh
 ./CMinus Math.cm
 ```
 
-The compiler writes `Math.ast` and `Math.ll`, then creates an executable named
-`Math`. Run that executable to execute the sample program. `input()` reads
-integers from standard input and `output()` writes results to standard output.
+For a successful compile, the compiler writes `Math.ast` (the printed
+abstract syntax tree), `Math.ll` (LLVM IR), and a native executable named
+`Math`. The source file must be readable from the current directory or given
+with a path. The compiler uses the current directory's `Runtime.c` when
+building the executable.
+
+Run the generated executable separately. `Math.cm` reads two integers using
+`input()`, so provide them on standard input:
+
+```sh
+printf '48\n18\n' | ./Math
+```
+
+`input()` reads integers from standard input, and `output()` writes results
+to standard output. The other included samples can be compiled and run in
+the same way. `Primes.cm` expects one integer; `Sort.cm` expects ten:
+
+```sh
+./CMinus Primes.cm
+printf '30\n' | ./Primes
+
+./CMinus Sort.cm
+printf '8\n3\n7\n1\n9\n2\n6\n4\n10\n5\n' | ./Sort
+```
+
+To remove generated object files, the compiler binary, intermediate output,
+and executables corresponding to the sample `.cm` files, run:
+
+```sh
+make clean
+```
 
 ## How the project evolved
 

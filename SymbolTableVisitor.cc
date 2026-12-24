@@ -20,12 +20,13 @@
 
 /************************************************************/
 
-SemanticError::SemanticError (std::size_t line, std::size_t column,
+SemanticError::SemanticError (std::size_t line,
+                              std::size_t column,
                               std::string message)
-  : std::runtime_error ("Semantic error")
-  , line_ (line)
-  , column_ (column)
-  , message_ (std::move (message))
+    : std::runtime_error ("Semantic error"),
+      line_ (line),
+      column_ (column),
+      message_ (std::move (message))
 {
 }
 
@@ -78,29 +79,26 @@ void
 SymbolTableVisitor::visit (const AstNodePtr& nodePtr)
 {
   if (nodePtr)
-  {
     visit (*nodePtr);
-  }
 }
 
 /************************************************************/
 
-//Figures out what type of nodem decl added to table and use is looked up
+// Figures out what type of nodem decl added to table and use is looked up
 void
 SymbolTableVisitor::visit (AstNode& node)
 {
   if (auto* program = std::get_if<ProgramNode> (&node.data))
   {
     for (const AstNodePtr& decl : program->declarations)
-    {
       visit (decl);
-    }
   }
   else if (auto* var = std::get_if<VarDeclNode> (&node.data))
   {
     if (!insertSymbol (var->identifier, var))
     {
-      throw SemanticError (var->line, var->column,
+      throw SemanticError (var->line,
+                           var->column,
                            "Redeclaration of variable '" + var->identifier +
                              "'");
     }
@@ -109,7 +107,8 @@ SymbolTableVisitor::visit (AstNode& node)
   {
     if (!insertSymbol (param->identifier, param))
     {
-      throw SemanticError (param->line, param->column,
+      throw SemanticError (param->line,
+                           param->column,
                            "Redeclaration of variable '" + param->identifier +
                              "'");
     }
@@ -118,28 +117,23 @@ SymbolTableVisitor::visit (AstNode& node)
   {
     if (!insertSymbol (function->identifier, function))
     {
-      throw SemanticError (function->line, function->column,
+      throw SemanticError (function->line,
+                           function->column,
                            "Redeclaration of variable '" +
                              function->identifier + "'");
     }
     enterScope ();
 
     for (const AstNodePtr& param : function->params)
-    {
       visit (param);
-    }
 
     auto& body = std::get<CompoundStmtNode> (function->body->data);
 
     for (const AstNodePtr& decl : body.localDecls)
-    {
       visit (decl);
-    }
 
     for (const AstNodePtr& stmt : body.stmtList)
-    {
       visit (stmt);
-    }
 
     exitScope ();
   }
@@ -148,14 +142,10 @@ SymbolTableVisitor::visit (AstNode& node)
     enterScope ();
 
     for (const AstNodePtr& decl : compound->localDecls)
-    {
       visit (decl);
-    }
 
     for (const AstNodePtr& stmt : compound->stmtList)
-    {
       visit (stmt);
-    }
 
     exitScope ();
   }
@@ -202,7 +192,8 @@ SymbolTableVisitor::visit (AstNode& node)
     }
     else
     {
-      throw SemanticError (varExpr->line, varExpr->column,
+      throw SemanticError (varExpr->line,
+                           varExpr->column,
                            "Undeclared variable '" + varExpr->identifier + "'");
     }
 
@@ -214,16 +205,15 @@ SymbolTableVisitor::visit (AstNode& node)
 
     if (!symbol || !std::holds_alternative<FunDeclNode*> (*symbol))
     {
-      throw SemanticError (call->line, call->column,
+      throw SemanticError (call->line,
+                           call->column,
                            "Undeclared variable '" + call->identifier + "'");
     }
 
     call->declNode = std::get<FunDeclNode*> (*symbol);
 
     for (const AstNodePtr& arg : call->args)
-    {
       visit (arg);
-    }
   }
 }
 
@@ -245,7 +235,7 @@ SymbolTableVisitor::exitScope ()
 
 /************************************************************/
 
-//Add to the innermost scope
+// Add to the innermost scope
 bool
 SymbolTableVisitor::insertSymbol (const std::string& name, Symbol sym)
 {
@@ -254,7 +244,7 @@ SymbolTableVisitor::insertSymbol (const std::string& name, Symbol sym)
 
 /************************************************************/
 
-//Search from the innermost scope out
+// Search from the innermost scope out
 std::optional<Symbol>
 SymbolTableVisitor::lookupSymbol (const std::string& name) const
 {
@@ -264,9 +254,7 @@ SymbolTableVisitor::lookupSymbol (const std::string& name) const
     auto found = scope->find (name);
 
     if (found != scope->end ())
-    {
       return found->second;
-    }
   }
 
   return std::nullopt;

@@ -25,10 +25,11 @@
 
 namespace
 {
-const std::unordered_map<std::string, TokenType> KEYWORDS{
-  {"if", TokenType::If},         {"else", TokenType::Else},
-  {"int", TokenType::Int},       {"void", TokenType::Void},
-  {"return", TokenType::Return}, {"while", TokenType::While}};
+const std::unordered_map<std::string, TokenType> KEYWORDS {
+  { "if", TokenType::If },         { "else", TokenType::Else },
+  { "int", TokenType::Int },       { "void", TokenType::Void },
+  { "return", TokenType::Return }, { "while", TokenType::While }
+};
 }
 
 /************************************************************/
@@ -36,7 +37,8 @@ const std::unordered_map<std::string, TokenType> KEYWORDS{
 /*
   Initializes a scanner with the source text to scan.
 */
-Scanner::Scanner (std::string source) : source_ (std::move (source))
+Scanner::Scanner (std::string source)
+    : source_ (std::move (source))
 {
 }
 
@@ -49,9 +51,7 @@ int
 Scanner::peek () const
 {
   if (cursor_ >= source_.size ())
-  {
     return EOF;
-  }
 
   return static_cast<unsigned char> (source_[cursor_]);
 }
@@ -65,9 +65,7 @@ int
 Scanner::advance ()
 {
   if (cursor_ >= source_.size ())
-  {
     return EOF;
-  }
 
   char character = source_[cursor_];
   ++cursor_;
@@ -110,9 +108,7 @@ Scanner::scanNext ()
       while (true)
       {
         if (peek () == EOF)
-        {
-          return {TokenType::Error, "Unterminated comment", line_, column_};
-        }
+          return { TokenType::Error, "Unterminated comment", line_, column_ };
 
         if (peek () == '*' && cursor_ + 1 < source_.size () &&
             source_[cursor_ + 1] == '/')
@@ -135,27 +131,21 @@ Scanner::scanNext ()
   int character = peek ();
 
   if (character == EOF)
-  {
-    return {TokenType::EndOfFile, "", startLine, startColumn};
-  }
+    return { TokenType::EndOfFile, "", startLine, startColumn };
 
   if (std::isalpha (character))
   {
     std::string lexeme;
 
     while (std::isalpha (peek ()))
-    {
       lexeme += static_cast<char> (advance ());
-    }
 
     auto iterator = KEYWORDS.find (lexeme);
 
     if (iterator != KEYWORDS.end ())
-    {
-      return {iterator->second, lexeme, startLine, startColumn};
-    }
+      return { iterator->second, lexeme, startLine, startColumn };
 
-    return {TokenType::Id, lexeme, startLine, startColumn};
+    return { TokenType::Id, lexeme, startLine, startColumn };
   }
 
   if (std::isdigit (character))
@@ -163,93 +153,93 @@ Scanner::scanNext ()
     std::string lexeme;
 
     while (std::isdigit (peek ()))
-    {
       lexeme += static_cast<char> (advance ());
-    }
 
-    return {TokenType::Num, lexeme, startLine, startColumn};
+    return { TokenType::Num, lexeme, startLine, startColumn };
   }
 
   switch (advance ())
   {
     case '+':
-      return {TokenType::Plus, "+", startLine, startColumn};
+      return { TokenType::Plus, "+", startLine, startColumn };
 
     case '-':
-      return {TokenType::Minus, "-", startLine, startColumn};
+      return { TokenType::Minus, "-", startLine, startColumn };
 
     case '*':
-      return {TokenType::Multiply, "*", startLine, startColumn};
+      return { TokenType::Multiply, "*", startLine, startColumn };
 
     case '/':
-      return {TokenType::Divide, "/", startLine, startColumn};
+      return { TokenType::Divide, "/", startLine, startColumn };
 
     case ';':
-      return {TokenType::Semi, ";", startLine, startColumn};
+      return { TokenType::Semi, ";", startLine, startColumn };
 
     case ',':
-      return {TokenType::Comma, ",", startLine, startColumn};
+      return { TokenType::Comma, ",", startLine, startColumn };
 
     case '(':
-      return {TokenType::LParen, "(", startLine, startColumn};
+      return { TokenType::LParen, "(", startLine, startColumn };
 
     case ')':
-      return {TokenType::RParen, ")", startLine, startColumn};
+      return { TokenType::RParen, ")", startLine, startColumn };
 
     case '[':
-      return {TokenType::LBrack, "[", startLine, startColumn};
+      return { TokenType::LBrack, "[", startLine, startColumn };
 
     case ']':
-      return {TokenType::RBrack, "]", startLine, startColumn};
+      return { TokenType::RBrack, "]", startLine, startColumn };
 
     case '{':
-      return {TokenType::LBrace, "{", startLine, startColumn};
+      return { TokenType::LBrace, "{", startLine, startColumn };
 
     case '}':
-      return {TokenType::RBrace, "}", startLine, startColumn};
+      return { TokenType::RBrace, "}", startLine, startColumn };
 
     case '<':
       if (peek () == '=')
       {
         advance ();
 
-        return {TokenType::LessEqual, "<=", startLine, startColumn};
+        return { TokenType::LessEqual, "<=", startLine, startColumn };
       }
 
-      return {TokenType::Less, "<", startLine, startColumn};
+      return { TokenType::Less, "<", startLine, startColumn };
 
     case '>':
       if (peek () == '=')
       {
         advance ();
 
-        return {TokenType::GreaterEqual, ">=", startLine, startColumn};
+        return { TokenType::GreaterEqual, ">=", startLine, startColumn };
       }
 
-      return {TokenType::Greater, ">", startLine, startColumn};
+      return { TokenType::Greater, ">", startLine, startColumn };
 
     case '=':
       if (peek () == '=')
       {
         advance ();
 
-        return {TokenType::Equal, "==", startLine, startColumn};
+        return { TokenType::Equal, "==", startLine, startColumn };
       }
 
-      return {TokenType::Assign, "=", startLine, startColumn};
+      return { TokenType::Assign, "=", startLine, startColumn };
 
     case '!':
       if (peek () == '=')
       {
         advance ();
 
-        return {TokenType::NotEqual, "!=", startLine, startColumn};
+        return { TokenType::NotEqual, "!=", startLine, startColumn };
       }
 
-      return {TokenType::Error, "!", startLine, startColumn};
+      return { TokenType::Error, "!", startLine, startColumn };
 
     default:
-      return {TokenType::Error, std::string (1, static_cast<char> (character)),
-              startLine, startColumn};
+      return { TokenType::Error,
+               std::string (1, static_cast<char> (character)),
+               startLine,
+               startColumn };
   }
 }

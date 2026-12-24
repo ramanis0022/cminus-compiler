@@ -37,10 +37,10 @@ isArrayVar (const VarDeclSymbol& decl);
 /************************************************************/
 
 CodeGenVisitor::CodeGenVisitor (std::string_view moduleName)
-  : context_ (std::make_unique<llvm::LLVMContext> ())
-  , module_ (
-      std::make_unique<llvm::Module> (std::string (moduleName), *context_))
-  , builder_ (std::make_unique<llvm::IRBuilder<>> (*context_))
+    : context_ (std::make_unique<llvm::LLVMContext> ()),
+      module_ (
+        std::make_unique<llvm::Module> (std::string (moduleName), *context_)),
+      builder_ (std::make_unique<llvm::IRBuilder<>> (*context_))
 {
 }
 
@@ -53,9 +53,7 @@ CodeGenVisitor::codeGen (const AstNodePtr& root)
   visit (root);
 
   if (llvm::verifyModule (*module_, &llvm::errs ()))
-  {
     throw std::runtime_error ("Generated invalid LLVM IR");
-  }
 }
 
 /************************************************************/
@@ -74,9 +72,7 @@ llvm::Value*
 CodeGenVisitor::visit (const AstNodePtr& node)
 {
   if (!node)
-  {
     return nullptr;
-  }
 
   return std::visit ([this] (const auto& n) { return codeGenNode (n); },
                      node->data);
@@ -84,14 +80,12 @@ CodeGenVisitor::visit (const AstNodePtr& node)
 
 /************************************************************/
 
-//Generates each global declaration and function
+// Generates each global declaration and function
 llvm::Value*
 CodeGenVisitor::codeGenNode (const ProgramNode& n)
 {
   for (const AstNodePtr& decl : n.declarations)
-  {
     visit (decl);
-  }
 
   return nullptr;
 }
@@ -105,9 +99,7 @@ CodeGenVisitor::codeGenNode (const VarDeclNode& n)
   llvm::Type* type = builder_->getInt32Ty ();
 
   if (n.arraySize)
-  {
     type = llvm::ArrayType::get (type, *n.arraySize);
-  }
 
   if (currentFunction_)
   {
@@ -115,9 +107,12 @@ CodeGenVisitor::codeGenNode (const VarDeclNode& n)
   }
   else
   {
-    n.llvmValue = new llvm::GlobalVariable (
-      *module_, type, false, llvm::GlobalValue::ExternalLinkage,
-      llvm::Constant::getNullValue (type), n.identifier);
+    n.llvmValue = new llvm::GlobalVariable (*module_,
+                                            type,
+                                            false,
+                                            llvm::GlobalValue::ExternalLinkage,
+                                            llvm::Constant::getNullValue (type),
+                                            n.identifier);
   }
 
   return nullptr;
@@ -129,9 +124,11 @@ CodeGenVisitor::codeGenNode (const VarDeclNode& n)
 llvm::Value*
 CodeGenVisitor::codeGenNode (const FunDeclNode& n)
 {
-  llvm::Function* function = llvm::Function::Create (
-    getFunctionType (n), llvm::Function::ExternalLinkage, n.identifier,
-    module_.get ());
+  llvm::Function* function =
+    llvm::Function::Create (getFunctionType (n),
+                            llvm::Function::ExternalLinkage,
+                            n.identifier,
+                            module_.get ());
 
   n.llvmValue = function;
   currentFunction_ = function;
@@ -158,13 +155,9 @@ CodeGenVisitor::codeGenNode (const FunDeclNode& n)
   if (!builder_->GetInsertBlock ()->getTerminator ())
   {
     if (function->getReturnType ()->isVoidTy ())
-    {
       builder_->CreateRetVoid ();
-    }
     else
-    {
       builder_->CreateRet (builder_->getInt32 (0));
-    }
   }
 
   currentFunction_ = nullptr;
@@ -188,14 +181,10 @@ llvm::Value*
 CodeGenVisitor::codeGenNode (const CompoundStmtNode& n)
 {
   for (const AstNodePtr& decl : n.localDecls)
-  {
     visit (decl);
-  }
 
   for (const AstNodePtr& stmt : n.stmtList)
-  {
     visit (stmt);
-  }
 
   return nullptr;
 }
@@ -227,8 +216,8 @@ CodeGenVisitor::codeGenNode (const IfStmtNode& n)
   llvm::BasicBlock* mergeBlock =
     llvm::BasicBlock::Create (*context_, "endif", currentFunction_);
 
-  builder_->CreateCondBr (condition, thenBlock,
-                          elseBlock ? elseBlock : mergeBlock);
+  builder_->CreateCondBr (
+    condition, thenBlock, elseBlock ? elseBlock : mergeBlock);
 
   builder_->SetInsertPoint (thenBlock);
   visit (n.thenStmt);
@@ -285,13 +274,9 @@ CodeGenVisitor::codeGenNode (const ReturnStmtNode& n)
   llvm::Value* value = visit (n.expr);
 
   if (currentFunction_->getReturnType ()->isVoidTy ())
-  {
     builder_->CreateRetVoid ();
-  }
   else
-  {
     builder_->CreateRet (value ? value : builder_->getInt32 (0));
-  }
 
   builder_->SetInsertPoint (
     llvm::BasicBlock::Create (*context_, "after.return", currentFunction_));
@@ -377,9 +362,7 @@ CodeGenVisitor::codeGenNode (const VarExprNode& n)
   llvm::Value* address = codeGenLValue (n);
 
   if (!n.index && isArrayVar (n.declNode))
-  {
     return address;
-  }
 
   return builder_->CreateLoad (builder_->getInt32Ty (), address, n.identifier);
 }
@@ -394,15 +377,11 @@ CodeGenVisitor::codeGenNode (const CallExprNode& n)
   std::vector<llvm::Value*> args;
 
   for (const AstNodePtr& arg : n.args)
-  {
     args.push_back (visit (arg));
-  }
 
   // No name for void call
   if (callee->getReturnType ()->isVoidTy ())
-  {
     return builder_->CreateCall (callee, args);
-  }
 
   return builder_->CreateCall (callee, args, "calltmp");
 }
@@ -432,19 +411,17 @@ CodeGenVisitor::codeGenLValue (const VarExprNode& node)
 
   if (param && (*param)->isArray)
   {
-    base = builder_->CreateLoad (llvm::PointerType::getUnqual (*context_), base,
-                                 node.identifier + ".ptr");
+    base = builder_->CreateLoad (
+      llvm::PointerType::getUnqual (*context_), base, node.identifier + ".ptr");
   }
 
   if (!node.index)
-  {
     return base;
-  }
 
   llvm::Value* index = visit (node.index);
 
-  return builder_->CreateGEP (builder_->getInt32Ty (), base, index,
-                              node.identifier + ".elem");
+  return builder_->CreateGEP (
+    builder_->getInt32Ty (), base, index, node.identifier + ".elem");
 }
 
 /************************************************************/
@@ -471,9 +448,7 @@ CodeGenVisitor::getFunctionType (const FunDeclNode& decl) const
     llvm::Type* type = builder_->getInt32Ty ();
 
     if (param.isArray)
-    {
       type = llvm::PointerType::getUnqual (*context_);
-    }
 
     paramTypes.push_back (type);
   }
@@ -493,7 +468,8 @@ CodeGenVisitor::getFunction (FunDeclNode* decl)
   {
     decl->llvmValue = llvm::Function::Create (getFunctionType (*decl),
                                               llvm::Function::ExternalLinkage,
-                                              decl->identifier, module_.get ());
+                                              decl->identifier,
+                                              module_.get ());
   }
 
   return llvm::cast<llvm::Function> (decl->llvmValue);
@@ -513,7 +489,7 @@ CodeGenVisitor::createEntryAlloca (llvm::Type* type, const std::string& name)
 
 /************************************************************/
 
-// i32 -> i1 
+// i32 -> i1
 llvm::Value*
 CodeGenVisitor::toBool (llvm::Value* value)
 {
@@ -527,9 +503,7 @@ void
 CodeGenVisitor::branchIfOpen (llvm::BasicBlock* target)
 {
   if (!builder_->GetInsertBlock ()->getTerminator ())
-  {
     builder_->CreateBr (target);
-  }
 }
 
 /************************************************************/
@@ -540,9 +514,7 @@ bool
 isArrayVar (const VarDeclSymbol& decl)
 {
   if (auto* var = std::get_if<VarDeclNode*> (&decl))
-  {
     return (*var)->arraySize.has_value ();
-  }
 
   return std::get<ParamDeclNode*> (decl)->isArray;
 }

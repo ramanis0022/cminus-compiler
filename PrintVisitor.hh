@@ -96,5 +96,5 @@ private:
 
 private:
   std::ostream& out_;
-  std::size_t depth_{0};
+  std::size_t depth_ { 0 };
 };

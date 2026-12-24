@@ -46,7 +46,7 @@ printParseError (const ParseError& error);
 
 /*
   Reads source from a file or input
- 
+
   Reports errors to standard error.
 */
 int
@@ -62,9 +62,7 @@ main (int argc, char* argv[])
     std::string argument = argv[index];
 
     if (argument.rfind ("--", 0) == 0)
-    {
       continue;
-    }
 
     if (path)
     {
@@ -109,7 +107,7 @@ main (int argc, char* argv[])
 
   try
   {
-    Parser parser{Scanner (source)};
+    Parser parser { Scanner (source) };
     root = parser.parse ();
 
     symbols.visit (root);
@@ -136,7 +134,7 @@ main (int argc, char* argv[])
     return 1;
   }
 
-  //No .ast file exists on error.
+  // No .ast file exists on error.
   std::ofstream output (astName);
 
   if (!output)
@@ -218,9 +216,7 @@ printParseError (const ParseError& error)
   for (std::size_t index = 0; index < expected.size (); ++index)
   {
     if (index != 0)
-    {
       std::cerr << ", ";
-    }
 
     std::cerr << quoteText (std::string (tokenToString (expected[index])));
   }

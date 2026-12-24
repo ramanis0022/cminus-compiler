@@ -26,12 +26,14 @@
 
 /************************************************************/
 
-//Syntax error records the location and token information
+// Syntax error records the location and token information
 class ParseError : public std::runtime_error
 {
 public:
-  ParseError (std::size_t line, std::size_t column,
-              std::vector<TokenType> expected, std::string actual);
+  ParseError (std::size_t line,
+              std::size_t column,
+              std::vector<TokenType> expected,
+              std::string actual);
 
   std::size_t
   line () const noexcept;
@@ -94,10 +96,12 @@ private:
   bool
   check (TokenType type) const;
 
-  [[noreturn]] void
+  [[noreturn]]
+  void
   fail (std::initializer_list<TokenType> expected) const;
 
-  [[noreturn]] void
+  [[noreturn]]
+  void
   fail (std::vector<TokenType> expected) const;
 
   // program -> declaration { declaration }
@@ -166,8 +170,8 @@ private:
   AstNodePtr
   parseSimpleExpression ();
 
-  // simple-tail -> { mulop factor } { addop term } [ relop additive-expression ]
-  // 'left' is the already-parsed leftmost operand (a var or call).
+  // simple-tail -> { mulop factor } { addop term } [ relop additive-expression
+  // ] 'left' is the already-parsed leftmost operand (a var or call).
   AstNodePtr
   parseSimpleTail (AstNodePtr left);
 
